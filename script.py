@@ -6,7 +6,7 @@ import sys
 import time
 
 from selenium import webdriver
-from selenium.common.exceptions import NoSuchWindowException, TimeoutException
+from selenium.common.exceptions import NoSuchWindowException, StaleElementReferenceException, TimeoutException
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -83,22 +83,26 @@ try:
         while not is_clicked_select:
             logging.info("Waiting for " + ("comments" if MODE == 1 else "likes") + " to load...")
             time.sleep(2)
-            for i in driver.find_elements(By.CSS_SELECTOR, 'span'):
-                if i.text == "Select":
-                    for j in driver.find_elements(By.CSS_SELECTOR, 'span'):
-                        if j.text == "No results":
-                            logging.info("No " + ("comments" if MODE == 1 else "likes") + " found. DONE. Quitting")
-                            driver.quit()
-                            sys.exit(0)
-                    driver.execute_script("arguments[0].click();", i)
-                    logging.info("Comments" if MODE == 1 else "Likes" + " loaded")
-                    logging.info("Clicked 'Select'")
-                    is_clicked_select = True
-                    break
-                if i.text == "You haven't " + ("commented on" if MODE == 1 else "liked") + " anything":
-                    logging.info("No " + ("comments" if MODE == 1 else "likes") + " found. DONE. Quitting")
-                    driver.quit()
-                    sys.exit(0)
+            try:
+                for i in driver.find_elements(By.CSS_SELECTOR, 'span'):
+                    if i.text == "Select":
+                        for j in driver.find_elements(By.CSS_SELECTOR, 'span'):
+                            if j.text == "No results":
+                                logging.info("No " + ("comments" if MODE == 1 else "likes") + " found. DONE. Quitting")
+                                driver.quit()
+                                sys.exit(0)
+                        driver.execute_script("arguments[0].click();", i)
+                        logging.info("Comments" if MODE == 1 else "Likes" + " loaded")
+                        logging.info("Clicked 'Select'")
+                        is_clicked_select = True
+                        break
+                    if i.text == "You haven't " + ("commented on" if MODE == 1 else "liked") + " anything":
+                        logging.info("No " + ("comments" if MODE == 1 else "likes") + " found. DONE. Quitting")
+                        driver.quit()
+                        sys.exit(0)
+            except StaleElementReferenceException:
+                # The page re-rendered while we were scanning it; scan again
+                continue
 
         # Select all content
         selected_count = 0
