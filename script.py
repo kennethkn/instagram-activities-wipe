@@ -83,9 +83,9 @@ try:
         while not is_clicked_select:
             logging.info("Waiting for " + ("comments" if MODE == 1 else "likes") + " to load...")
             time.sleep(2)
-            for i in driver.find_elements(By.CSS_SELECTOR, 'span[data-bloks-name="bk.components.Text"]'):
+            for i in driver.find_elements(By.CSS_SELECTOR, 'span'):
                 if i.text == "Select":
-                    for j in driver.find_elements(By.CSS_SELECTOR, 'span[data-bloks-name="bk.components.Text"]'):
+                    for j in driver.find_elements(By.CSS_SELECTOR, 'span'):
                         if j.text == "No results":
                             logging.info("No " + ("comments" if MODE == 1 else "likes") + " found. DONE. Quitting")
                             driver.quit()
@@ -108,7 +108,7 @@ try:
             if is_refreshed:
                 break
             time.sleep(1)
-            for i in driver.find_elements(By.CSS_SELECTOR, 'div[data-bloks-name="ig.components.Icon"]'):
+            for i in driver.find_elements(By.CSS_SELECTOR, 'div[style*="circle__outline"]'):
                 if i.get_attribute("style").startswith('mask-image: url("https://i.instagram.com/static/images/bloks/icons/generated/circle__outline'):
                     driver.execute_script("arguments[0].click();", i)
                     selected_count += 1
@@ -150,7 +150,7 @@ try:
             continue
 
         # Click delete
-        for i in driver.find_elements(By.CSS_SELECTOR, 'span[data-bloks-name="bk.components.TextSpan"]'):
+        for i in driver.find_elements(By.CSS_SELECTOR, 'span'):
             if i.text == ("Delete" if MODE == 1 else "Unlike"):
                 time.sleep(1)
                 driver.execute_script("arguments[0].click();", i)
